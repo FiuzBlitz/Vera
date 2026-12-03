@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Dla Ciebie ❤️</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Great+Vibes&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink-500: #f43f5e;
+            --pink-400: #fb7185;
+            --rose-100: #ffe4e6;
+        }
+        * { -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background: linear-gradient(160deg, #fff1f2 0%, #ffe4e6 45%, #fce7f3 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .romantic-font { font-family: 'Great Vibes', cursive; }
+
+        /* Animated gradient blobs */
+        .blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(70px);
+            opacity: 0.55;
+            z-index: 0;
+            pointer-events: none;
+            animation: drift 14s ease-in-out infinite alternate;
+        }
+        .blob-1 { width: 420px; height: 420px; background: #fda4af; top: -120px; left: -100px; }
+        .blob-2 { width: 380px; height: 380px; background: #fbcfe8; bottom: -140px; right: -90px; animation-delay: -5s; }
+        .blob-3 { width: 260px; height: 260px; background: #fecdd3; top: 40%; left: 60%; animation-delay: -9s; }
+        @keyframes drift {
+            from { transform: translate(0, 0) scale(1); }
+            to   { transform: translate(50px, 40px) scale(1.15); }
+        }
+
+        .screen {
+            position: fixed;
+            inset: 0;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            z-index: 10;
+        }
+        .screen.active { display: flex; animation: screenIn 0.55s cubic-bezier(.22,1,.36,1) both; }
+        @keyframes screenIn {
+            from { opacity: 0; transform: translateY(24px) scale(0.97); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(18px) saturate(1.4);
+            -webkit-backdrop-filter: blur(18px) saturate(1.4);
+            border: 1px solid rgba(255, 255, 255, 0.75);
+            box-shadow: 0 24px 60px rgba(244, 63, 94, 0.18), inset 0 1px 0 rgba(255,255,255,0.9);
+            width: 100%;
+            max-width: 400px;
+            border-radius: 2rem;
+            padding: 2.25rem 1.75rem;
+            text-align: center;
+        }
+
+        .heart-bg { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+        .floating-heart { position: absolute; animation: floaty 4s infinite ease-in-out; opacity: 0.45; }
+        @keyframes floaty {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-18px) rotate(12deg); }
+        }
+
+        input, select, textarea { font-size: 16px !important; }
+
+        .field {
+            width: 100%;
+            padding: 0.6rem 0.75rem; /* Zmniejszony padding dla lepszej widoczności na mobile */
+            background: rgba(255, 241, 242, 0.6);
+            border: 2px solid #ffe4e6;
+            border-radius: 0.75rem;
+            outline: none;
+            transition: border-color .25s ease, box-shadow .25s ease, background .25s ease;
+            color: #334155;
+        }
+        .field:focus {
+            border-color: var(--pink-400);
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(251, 113, 133, 0.18);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #fb7185 0%, #f43f5e 100%);
+            color: #fff; font-weight: 700; letter-spacing: 0.02em;
+            border-radius: 1.25rem;
+            box-shadow: 0 12px 28px rgba(244, 63, 94, 0.35);
+            transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+        }
+        .btn-primary:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 16px 34px rgba(244, 63, 94, 0.45); filter: brightness(1.05); }
+        .btn-primary:active { transform: scale(0.96); }
+
+        .shake { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+
+        .pulse-heart { animation: pulseHeart 1.6s ease-in-out infinite; display: inline-block; }
+        @keyframes pulseHeart {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.18); }
+        }
+
+        .step-dot { width: 8px; height: 8px; border-radius: 9999px; background: #fecdd3; transition: all .3s ease; }
+        .step-dot.on { background: var(--pink-500); transform: scale(1.35); }
+    </style>
+</head>
+<body>
+
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div id="heart-container" class="heart-bg"></div>
+
+    <!-- SCREEN 1: THE QUESTION -->
+    <section id="screen-1" class="screen active">
+        <div class="card" id="card-1">
+            <div class="text-6xl mb-5 pulse-heart">💝</div>
+            <h1 class="romantic-font text-4xl sm:text-[2.75rem] leading-tight text-rose-600 mb-8">Veronica, czy wyjdziemy na randkę?</h1>
+            <div class="flex flex-col gap-3">
+                <button id="btn-yes" class="w-full py-5 btn-primary text-2xl shadow-lg">TAK! 😍</button>
+                <button id="btn-no" class="w-full py-5 bg-white/50 text-slate-500 text-xl font-semibold rounded-2xl border-2 border-rose-100 hover:bg-rose-50 hover:text-rose-500 transition-all duration-300">Nie</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- SCREEN 2: SUCCESS TRANSITION -->
+    <section id="screen-2" class="screen">
+        <div class="text-center px-6">
+            <div class="text-8xl mb-5 pulse-heart">❤️</div>
+            <h1 class="romantic-font text-6xl sm:text-7xl text-rose-600">Super!</h1>
+            <p class="text-rose-400 text-lg mt-4 font-light tracking-wide">Już nie mogę się doczekać… 🥰</p>
+        </div>
+    </section>
+
+    <!-- SCREEN 3: DATE PLANNER -->
+    <section id="screen-3" class="screen">
+        <div class="card max-h-[92vh] overflow-y-auto w-full" style="max-width: 420px;">
+            <div class="flex justify-center gap-2 mb-5">
+                <span class="step-dot on"></span><span class="step-dot on"></span><span class="step-dot on"></span>
+            </div>
+            <h2 class="romantic-font text-4xl text-rose-600 mb-6">Gdzie chcemy iść? ✨</h2>
+
+            <form id="date-form" action="https://formspree.io/f/mdegqevg" method="POST" target="hidden_iframe" class="text-left space-y-4" novalidate>
+                <!-- GRID: Na mobile (grid-cols-1) na większych ekranach (sm:grid-cols-2) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
+                    <div>
+                        <label for="date" class="block text-rose-500 text-xs font-semibold uppercase tracking-wider mb-1 ml-1">Kiedy?</label>
+                        <input type="date" name="Data" id="date" required class="field">
+                    </div>
+                    <div>
+                        <label for="time" class="block text-rose-500 text-xs font-semibold uppercase tracking-wider mb-1 ml-1">Godzina</label>
+                        <input type="time" name="Godzina" id="time" required class="field">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="activity" class="block text-rose-500 text-xs font-semibold uppercase tracking-wider mb-1 ml-1">Co robimy?</label>
+                    <select name="Aktywność" id="activity" class="field">
+                        <option value="Pizza & Film">🍕 Pizza i film</option>
+                        <option value="Spacer">🌳 Spacer w parku</option>
+                        <option value="Kino">🎬 Wyjście do kina</option>
+                        <option value="Kolacja">🕯️ Romantyczna kolacja</option>
+                        <option value="Kawiarnia">☕ Kawa i ciacho</option>
+                        <option value="Planszówki">🎲 Gry planszówki</option>
+                        <option value="Muzeum">🏛️ Wizyta w muzeum</option>
+                        <option value="Wycieczka">🚗 Wycieczka za miasto</option>
+                        <option value="szybki lodzik w kublu 🍦">🍦 szybki lodzik w kublu</option>
+                        <option value="numerek w twoim akademiku 🏠">🏠 numerek w twoim akademiku</option>
+                        <option value="Inne">✨ Coś innego</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="flowers" class="block text-rose-500 text-xs font-semibold uppercase tracking-wider mb-1 ml-1">Twoje ulubione kwiaty 💐</label>
+                    <input type="text" name="Kwiaty" id="flowers" placeholder="np. Róże 🌹" class="field">
+                </div>
+
+                <div>
+                    <label for="message" class="block text-rose-500 text-xs font-semibold uppercase tracking-wider mb-1 ml-1">Wiadomość (opcjonalnie)</label>
+                    <textarea name="Wiadomość" id="message" rows="2" placeholder="Napisz coś miłego..." class="field resize-none"></textarea>
+                </div>
+
+                <button type="submit" id="btn-submit" class="w-full py-5 btn-primary text-xl mt-1 shadow-lg">Zatwierdź randkę! ✨</button>
+                <p id="form-error" class="hidden text-rose-500 text-sm font-medium text-center -mt-2"></p>
+            </form>
+        </div>
+    </section>
+
+    <!-- SCREEN 4: SUCCESS -->
+    <section id="screen-4" class="screen">
+        <div class="card">
+            <div class="text-6xl mb-5 pulse-heart">🥰</div>
+            <h1 class="romantic-font text-4xl sm:text-5xl text-rose-600 mb-3">Mamy to! ❤️</h1>
+            <p id="success-summary" class="text-slate-500 text-base leading-relaxed">Twoja randka została zapisana w moim sercu! 🥰</p>
+            <div class="mt-7 flex justify-center gap-2 text-3xl">💌✨🌹</div>
+        </div>
+    </section>
+
+    <iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>
+
+    <script>
+        const screens = {
+            1: document.getElementById('screen-1'),
+            2: document.getElementById('screen-2'),
+            3: document.getElementById('screen-3'),
+            4: document.getElementById('screen-4')
+        };
+
+        const btnYes = document.getElementById('btn-yes');
+        const btnNo = document.getElementById('btn-no');
+        const form = document.getElementById('date-form');
+        const card1 = document.getElementById('card-1');
+        const errorEl = document.getElementById('form-error');
+        const submitBtn = document.getElementById('btn-submit');
+        const hiddenIframe = document.getElementById('hidden_iframe');
+
+        let noClicks = 0;
+        const maxNoClicks = 10;
+        let capturedData = {};
+        let submissionTimeout;
+
+        function showScreen(id) {
+            Object.values(screens).forEach(s => s.classList.remove('active'));
+            screens[id].classList.add('active');
+        }
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            const symbols = ['❤️', '💖', '🌸', '💕', '💗', '🌹'];
+            heart.innerHTML = symbols[Math.floor(Math.random() * symbols.length)];
+            heart.className = 'floating-heart';
+            heart.style.left = Math.random() * 90 + 'vw';
+            heart.style.top = '110vh';
+            heart.style.fontSize = (Math.random() * 20 + 15) + 'px';
+            document.getElementById('heart-container').appendChild(heart);
+
+            heart.animate([
+                { transform: 'translateY(0) rotate(0deg)', opacity: 0.5 },
+                { transform: 'translateY(-115vh) rotate(360deg)', opacity: 0 }
+            ], { duration: 4200 + Math.random() * 2000, easing: 'linear' }).onfinish = () => heart.remove();
+        }
+        setInterval(createHeart, 450);
+
+        btnNo.addEventListener('click', () => {
+            noClicks++;
+            card1.classList.add('shake');
+            setTimeout(() => card1.classList.remove('shake'), 500);
+
+            const messages = [
+                "Na pewno?", "No nie śmiem…", "Naprawdę?", "Jeszcze raz?",
+                "Nie bądź taka…", "No proszę!", "No nie!", "To ostatnia szansa!",
+                "Nie ma wyjścia! 🥺", "To już koniec! 🙈"
+            ];
+
+            if (noClicks >= maxNoClicks) {
+                btnNo.style.opacity = '0';
+                btnNo.style.transform = 'scale(0)';
+                setTimeout(() => btnNo.style.display = 'none', 500);
+            } else {
+                btnNo.innerText = messages[noClicks - 1];
+            }
+        });
+
+        btnYes.addEventListener('click', () => {
+            showScreen(2);
+            setTimeout(() => showScreen(3), 2200);
+        });
+
+        function fireConfetti() {
+            confetti({ particleCount: 120, spread: 75, origin: { y: 0.6 } });
+        }
+
+        const FORBIDDEN_WORDS = [
+            "kurwa", "pierdolić", "chuj", "cwot", "pizda", "jebać", "dojebany", "zjeb", "skurwysyn"
+            // Dodaj tutaj inne słowa, jeśli chcesz
+        ];
+
+        function containsProfanity(text) {
+            const lowerText = text.toLowerCase();
+            return FORBIDDEN_WORDS.some(word => lowerText.includes(word));
+        }
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            errorEl.classList.add('hidden');
+
+            const date = document.getElementById('date').value;
+            const time = document.getElementById('time').value;
+            const flowers = document.getElementById('flowers').value;
+            const message = document.getElementById('message').value;
+
+            if (!date || !time) {
+                errorEl.textContent = 'Wybierz datę i godzinę 💕';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            if (containsProfanity(flowers) || containsProfanity(message)) {
+                errorEl.textContent = 'Proszę, używaj miłych słów! 🌸';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Wysyłam… 💌';
+
+            capturedData = {
+                date: date,
+                time: time,
+                activity: document.getElementById('activity').value,
+                flowers: flowers,
+                message: message
+            };
+
+            submissionTimeout = setTimeout(() => {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Zatwierdź randkę! ✨';
+                errorEl.textContent = 'Coś poszło nie tak. Spróbuj ponownie 🥺';
+                errorEl.classList.remove('hidden');
+                capturedData = {};
+            }, 10000);
+
+            form.submit();
+        });
+
+        hiddenIframe.onload = function() {
+            clearTimeout(submissionTimeout);
+
+            if (capturedData.date) {
+                fireConfetti();
+                const summary = document.getElementById('success-summary');
+                summary.innerHTML = `Randka: <strong class="text-rose-600">${capturedData.date} o ${capturedData.time}</strong> — ${capturedData.activity} ❤️`;
+                showScreen(4);
+                capturedData = {};
+            }
+        };
+    </script>
+</body>
+</html>
